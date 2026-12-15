@@ -118,4 +118,6 @@ tool('analyze_internship','Évaluer localement une offre complète ou importée 
   return rank(job,profile,term ?? profile.availability?.termEn ?? profile.availability?.term,history());
 });
 
+import { registerDraft } from './prepare.mjs';
+registerDraft(server);
 await server.connect(new StdioServerTransport());

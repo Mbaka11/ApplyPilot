@@ -15,10 +15,11 @@ import { detectLanguage, norm, truncate } from './util.js';
  * written.
  */
 
-const ABOUT_HEADS = /^(about me|about|summary|a propos|profil|profile)$/;
+const ABOUT_HEADS = /^(about me|about|summary|resume|a propos|profil|profile)$/;
 const SKILLS_HEADS = /^(skills|competences)$/;
 const HUMAN_LANGUAGE_ROWS = /^(languages?|langues?)$/;
 const SECHEAD = /\\sechead\{([^}]*)\}/;
+const CVSECTION = /\\cvsection\{([^}]*)\}/;
 
 export class TailorError extends Error {
   constructor(status, message, details) {
@@ -36,32 +37,47 @@ const skillKey = (item) => norm(String(item).replace(/\\mbox\{([^}]*)\}/g, '$1')
 export function parseTailorable(source) {
   const crlf = source.includes('\r\n');
   const lines = String(source).replace(/\r\n/g, '\n').split('\n');
+  const headMatch = (line) => SECHEAD.exec(line) || CVSECTION.exec(line);
   const headIndex = (re) => lines.findIndex((line) => {
-    const m = SECHEAD.exec(line);
+    const m = headMatch(line);
     return m && re.test(norm(m[1]));
   });
   const endOfBlock = (from) => {
     for (let i = from; i < lines.length; i++) if (lines[i].trim() === '}') return i;
     return -1;
   };
+  // \cvsection layout: sections are not wrapped in braces; they run until a blank line, comment or the next section.
+  const endOfFlat = (from) => {
+    let i = from;
+    while (i < lines.length && lines[i].trim() !== '' && !/^\s*%/.test(lines[i]) && !headMatch(lines[i]) && !/\\end\{document\}/.test(lines[i])) i++;
+    return i;
+  };
 
   const aboutHead = headIndex(ABOUT_HEADS);
   if (aboutHead < 0) throw new TailorError(422, 'Ce CV n’a pas de section « À propos » reconnue : adaptation impossible.');
-  const aboutEnd = endOfBlock(aboutHead + 1);
+  const flat = CVSECTION.test(lines[aboutHead]);
+  const aboutEnd = flat ? endOfFlat(aboutHead + 1) : endOfBlock(aboutHead + 1);
   const aboutLines = aboutEnd > aboutHead + 1 ? lines.slice(aboutHead + 1, aboutEnd) : [];
-  const text = aboutLines.map((l) => l.trim()).filter(Boolean).join(' ');
+  let text = aboutLines.map((l) => l.trim()).filter(Boolean).join(' ');
+  // Bold/italic emphasis is dropped on purpose: the rewritten text is plain.
+  if (flat) text = text.replace(/\\text(?:bf|it)\{([^{}]*)\}/g, '$1');
   if (aboutEnd < 0 || !text) throw new TailorError(422, 'La section « À propos » de ce CV est illisible : adaptation impossible.');
   if (/[\\{}]/.test(text.replace(/\\[&%$#_]/g, ''))) throw new TailorError(422, 'La section « À propos » contient du formatage LaTeX : adaptation impossible.');
 
   const skills = [];
   const skillsHead = headIndex(SKILLS_HEADS);
   if (skillsHead >= 0) {
-    const end = endOfBlock(skillsHead + 1);
-    const row = /^(\s*\\textbf\{([^}]*?):?\}\s*&\s*)(.+?)(\s*\\\\(?:\[[^\]]*\])?)?\s*$/;
+    const skillsFlat = CVSECTION.test(lines[skillsHead]);
+    const end = skillsFlat ? lines.length : endOfBlock(skillsHead + 1);
+    const row = skillsFlat
+      ? /^(\s*\\hspace\{\\cvindent\}\\textbf\{([^}]*?)\}:\s*)(.+?)(\s*\\par)\s*$/
+      : /^(\s*\\textbf\{([^}]*?):?\}\s*&\s*)(.+?)(\s*\\\\(?:\[[^\]]*\])?)?\s*$/;
     for (let i = skillsHead + 1; i < (end < 0 ? lines.length : end); i++) {
+      if (skillsFlat && (headMatch(lines[i]) || /\\end\{document\}/.test(lines[i]))) break;
       const m = row.exec(lines[i]);
-      if (!m || HUMAN_LANGUAGE_ROWS.test(norm(m[2]))) continue;
-      skills.push({ line: i, label: m[2].trim(), prefix: m[1], items: m[3].split(/,\s*/).map((s) => s.trim()).filter(Boolean), suffix: m[4] || '' });
+      const label = m && m[2].replace(/\\&/g, '&').trim();
+      if (!m || HUMAN_LANGUAGE_ROWS.test(norm(label))) continue;
+      skills.push({ line: i, label, prefix: m[1], items: m[3].split(/,\s*/).map((s) => s.trim()).filter(Boolean), suffix: m[4] || '' });
     }
   }
   return {

@@ -1,4 +1,4 @@
 interface:
   display_name: "ApplyPilot"
-  short_description: "Consulter le profil, les CV et le suivi des stages"
+  short_description: "Trouver des stages et préparer les dossiers de candidature"
   default_prompt: "Utilise $applypilot pour résumer mes candidatures et mes CV disponibles."

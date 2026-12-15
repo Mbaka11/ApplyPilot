@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR } from './config.js';
@@ -196,4 +197,16 @@ export function deleteFromMemory(key) {
   delete mem.items[key];
   writeJson(MEMORY_FILE(), mem);
   return { total: Object.keys(mem.items).length };
+}
+
+// A stable destination prevents simultaneous MCP clients from publishing the same job twice.
+export function publishDraft(dir, { job, cvId, letter, cvTailored }) {
+  const id = 'draft_' + createHash('sha256').update(job.jobKey).digest('hex').slice(0, 20);
+  const createdAt = now();
+  const app = { id, createdAt, updatedAt:createdAt, job, cvId, letter, cvTailored,
+    status:'en cours', submittedAt:null, notes:'Documents préparés par Dot, à relire.' };
+  writeJson(path.join(dir,'application.json'),app);
+  fs.renameSync(dir,appDir(id));
+  writeJournal();
+  return app;
 }

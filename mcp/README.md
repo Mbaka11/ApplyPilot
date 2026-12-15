@@ -1,6 +1,6 @@
 # ApplyPilot pour Codex et Dot
 
-Le serveur MCP utilise stdio et les modules de lecture du serveur Node. Il fonctionne sans Chrome et sans démarrer le serveur HTTP. Aucune modification de la configuration Chrome n'est requise.
+Le serveur MCP utilise stdio et les modules de lecture du serveur Node. Le serveur HTTP est facultatif. Seule la création de dossiers nécessite Chrome et pdflatex. Aucune modification de la configuration Chrome n'est requise.
 
 ## Installation locale sous PowerShell
 
@@ -40,3 +40,11 @@ Demander à Dot « Utilise $applypilot pour rechercher et classer les stages au 
 - Le filtrage Greenhouse repose sur le titre et une liste indicative de lieux canadiens, avec 12 fiches au maximum par entreprise. Une source indisponible reste signalée dans sources. Les offres identiques par entreprise, titre et lieu sont regroupées.
 - analyze_internship accepte title, company, description et éventuellement location et term. Le calcul est local. Le score sur 100 additionne 10 points de base, 30 pour un domaine partagé, 10 par compétence citée (maximum 40) et 20 pour la session. Une autre session ou un doctorat indiqué dans le titre sans correspondance dans le profil retire 35 points par critère. Le score ne vérifie pas toutes les conditions d'admissibilité.
 - Tests hors ligne avec node --test mcp/search.test.mjs et node mcp/check.mjs. Ajouter --live à cette dernière commande pour interroger les sources publiques.
+
+## Préparation locale des candidatures
+
+Demander « Utilise $applypilot pour préparer un dossier pour cette offre été 2027 » et joindre le lien ou le texte. Dot rédige le résumé du CV et la lettre à partir des données locales. Le septième outil MCP prepare_application reçoit ces textes et la fiche du poste. Il ne lance aucun autre modèle. Les CV de cvDir doivent avoir une source LaTeX compatible avec le moteur ApplyPilot. Les autres PDF restent consultables.
+
+Ce seul outil écrit dans le suivi de Chrome et son journal CSV. Il génère les documents dans un dossier temporaire avant de publier le dossier en cours dans data/applications. Un doublon détecté renvoie le statut existant. Relire la lettre et le CV, puis activer la copie adaptée dans Chrome si souhaité. La préparation ne remplit aucun formulaire en ligne et ne soumet rien.
+
+Tester avec node --test mcp/prepare.test.mjs dans un environnement équipé de Chrome et pdflatex. Le test utilise un profil isolé. Après mise à jour, ouvrir une nouvelle tâche locale pour charger les outils MCP.
