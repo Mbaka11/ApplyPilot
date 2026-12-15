@@ -42,7 +42,7 @@ function folders() {
   if (fs.existsSync(local) && path.resolve(local) !== cfg.cvDir) {
     folders.set('local', { cvDir: local, cvs: cfg.cvs });
   }
-  if (!folders.size) throw new Error();
+  // A fresh checkout has no configured CV directory yet.
   return folders;
 }
 
