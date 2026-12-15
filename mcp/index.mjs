@@ -80,12 +80,42 @@ tool('list_applications', 'Historique par date de création décroissante. Reche
   offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(50).default(20),
 }, ({ query, status, offset, limit }) => {
   // The shared store creates the directory on first use. Avoid that on a fresh installation.
-  const apps = fs.existsSync(path.join(DATA_DIR, 'applications')) ? listApplications() : [];
+  const apps = history();
   const matches = apps.map(summary).filter(a => (!status || a.status === status)
     && (!query || [a.company,a.title].some(v => String(v ?? '').toLowerCase().includes(query.toLowerCase()))));
   const items = matches.slice(offset, offset + limit).map(({ url, jobKey, letterFile, ...item }) => item);
   return { total: matches.length, items, nextOffset: offset + limit < matches.length ? offset + limit : null };
 });
 
-await server.connect(new StdioServerTransport());
+import { search, rank } from './search.mjs';
 
+const term = z.string().max(50).optional();
+function history() {
+  return fs.existsSync(path.join(DATA_DIR, 'applications')) ? listApplications() : [];
+}
+server.registerTool('search_internships', {
+  description: 'Recherche Canada. Une catégorie LinkedIn publique expérimentale et les portails employeurs Greenhouse (tous domaines). Classement local selon le profil.',
+  inputSchema: z.strictObject({
+    boards: z.array(z.string().regex(/^[a-z0-9_-]{1,60}$/)).max(8).default(['stripe','lyft','robinhood','affirm','faire','instacart']),
+    linkedin: z.boolean().default(true),
+    category: z.enum(['ai','dev','data','consulting']).default('dev'),
+    limit: z.number().int().min(1).max(40).default(15), term,
+  }),
+  annotations: {readOnlyHint:true, destructiveHint:false, openWorldHint:true},
+}, async args => {
+  try {
+    const data = await search(args,getProfile(),history());
+    return {content:[{type:'text',text:JSON.stringify(data)}]};
+  } catch {
+    return {isError:true,content:[{type:'text',text:'Recherche impossible. Vérifier le profil et les paramètres.'}]};
+  }
+});
+tool('analyze_internship','Évaluer localement une offre complète ou importée selon le même barème.',{
+  title:z.string().min(1).max(400), company:z.string().max(200), description:z.string().max(50000),
+  location:z.string().max(200).optional(), term,
+}, ({term,...job}) => {
+  const profile = getProfile();
+  return rank(job,profile,term ?? profile.availability?.termEn ?? profile.availability?.term,history());
+});
+
+await server.connect(new StdioServerTransport());

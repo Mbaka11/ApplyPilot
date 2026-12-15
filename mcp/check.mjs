@@ -14,8 +14,15 @@ async function call(name, args = {}, error = false) {
 }
 try {
   const {tools} = await client.listTools();
-  assert.equal(tools.length,4);
+  assert.equal(tools.length,6);
   assert.ok(tools.every(t => t.annotations.readOnlyHint));
+  await call('search_internships',{boards:['../unsafe']},true);
+  await call('analyze_internship',{title:'Stage',company:'Example',description:'Python'});
+  if (process.argv.includes('--live')) {
+    const {sources,items} = await call('search_internships');
+    console.log(sources,items.slice(0,4).map(j => [j.title,j.score,j.matched,j.season]));
+    assert.ok(items.every((j,i) => !i || j.score <= items[i-1].score));
+  }
   const profile = await call('get_profile',{sections:['skills']});
   assert.deepEqual(Object.keys(profile),['skills']);
   console.log('Profil avec compétences', !!profile.skills);

@@ -31,3 +31,12 @@ Ouvrir une nouvelle tâche locale sur le PC connecté et demander « Utilise $ap
 - list_applications retourne des résumés paginés issus du même historique que Chrome. Les identifiants cvId du suivi sont ceux de l'extension, sans préfixe. Les anciens CV peuvent avoir changé.
 
 Les résultats demandés entrent dans le contexte du client MCP. Ne partager que les rubriques nécessaires. Le diagnostic check.mjs utilise les données locales sans afficher le contenu des documents.
+
+## Recherche automatique
+
+Demander à Dot « Utilise $applypilot pour rechercher et classer les stages au Canada ». Le serveur interroge les sources à la demande. La planification est indépendante du dépôt.
+
+- search_internships utilise la session du profil (term permet de la remplacer), une page publique LinkedIn pour category et jusqu'à huit portails Greenhouse dans boards. Par défaut, Stripe, Lyft, Robinhood, Affirm, Faire et Instacart. Désactiver LinkedIn avec linkedin=false. La requête publique contient la session, le domaine et la zone, sans CV ni coordonnées.
+- Le filtrage Greenhouse repose sur le titre et une liste indicative de lieux canadiens, avec 12 fiches au maximum par entreprise. Une source indisponible reste signalée dans sources. Les offres identiques par entreprise, titre et lieu sont regroupées.
+- analyze_internship accepte title, company, description et éventuellement location et term. Le calcul est local. Le score sur 100 additionne 10 points de base, 30 pour un domaine partagé, 10 par compétence citée (maximum 40) et 20 pour la session. Une autre session ou un doctorat indiqué dans le titre sans correspondance dans le profil retire 35 points par critère. Le score ne vérifie pas toutes les conditions d'admissibilité.
+- Tests hors ligne avec node --test mcp/search.test.mjs et node mcp/check.mjs. Ajouter --live à cette dernière commande pour interroger les sources publiques.
