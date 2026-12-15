@@ -10,10 +10,10 @@ function clean(value, max) {
 }
 
 // Preserve previous exports if the letter is edited or two openings share a title.
-function exportPdf(source, folder, stem) {
+function exportPdf(source, folder, role, stem) {
   const bytes = fs.readFileSync(source);
   if (bytes.subarray(0,5).toString() !== '%PDF-') throw new Error('PDF invalide');
-  const target = path.join(DATA_DIR,'generated',folder,'draft');
+  const target = path.join(DATA_DIR,'generated',folder,'draft',role);
   fs.mkdirSync(target,{recursive:true});
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0,10);
   for (const suffix of ['', ' - ' + hash]) {
@@ -34,9 +34,11 @@ export function documents(app) {
   const filename = app.letter?.fileName;
   if (!app.cvTailored || !filename || !/^[^\\/:]+\.pdf$/i.test(filename)) throw new Error('Documents absents');
   const {firstName,lastName} = getProfile().identity;
-  const stem = [clean(firstName+' '+lastName,44),clean(app.job.company,32),clean(app.job.title,82)].join(' - ');
+  const role = clean(app.job.company,24)+' - '+clean(app.job.title,64);
+  const stem = [clean(firstName,18), clean(lastName,22), clean(app.job.company,26)]
+    .filter(Boolean).join('_').replace(/ +/g,'_');
   return {
-    cv:exportPdf(path.join(dir,'cv-tailored','CV.pdf'),'CV','CV - '+stem),
-    letter:exportPdf(path.join(dir,filename),'Lettres','Lettre - '+stem),
+    cv:exportPdf(path.join(dir,'cv-tailored','CV.pdf'),'CV',role,'CV_'+stem),
+    letter:exportPdf(path.join(dir,filename),'Lettres',role,'Lettre_'+stem),
   };
 }
