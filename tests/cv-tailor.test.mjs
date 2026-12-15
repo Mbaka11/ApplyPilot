@@ -177,3 +177,27 @@ test('missing LaTeX or source is reported without calling the model', async () =
   assert.equal(asked, 0);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('the \\cvsection layout is parsed: plain summary paragraph and \\hspace skill rows', () => {
+  const flat = [
+    '\\begin{document}',
+    '\\cvsection{Summary}',
+    'Engineer with \\textbf{two} internships, building tools people use \\& trust.',
+    '',
+    '%=== SKILLS ===',
+    '\\cvsection{Skills}',
+    '\\hspace{\\cvindent}\\textbf{Programming}: Python, SQL, Bash\\par',
+    '\\hspace{\\cvindent}\\textbf{Cloud \\& Tools}: Azure, Docker, Git\\par',
+    '\\hspace{\\cvindent}\\textbf{Languages}: English, French\\par',
+    '',
+    '\\end{document}',
+  ].join('\n');
+  const parsed = parseTailorable(flat);
+  assert.equal(parsed.about.text, 'Engineer with two internships, building tools people use \\& trust.');
+  assert.deepEqual(parsed.skills.map((row) => row.label), ['Programming', 'Cloud & Tools']);
+  const out = applyTailoring(parsed, { about: 'Engineer building tools people use.', skills: [['SQL', 'Python', 'Bash'], ['Git', 'Docker', 'Azure']] });
+  assert.match(out, /^Engineer building tools people use\.$/m);
+  assert.match(out, /\\textbf\{Programming\}: SQL, Python, Bash\\par/);
+  assert.match(out, /\\textbf\{Cloud \\& Tools\}: Git, Docker, Azure\\par/);
+  assert.match(out, /\\textbf\{Languages\}: English, French\\par/);
+});

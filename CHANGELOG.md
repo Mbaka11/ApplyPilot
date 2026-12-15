@@ -2,8 +2,12 @@
 
 All published changes are tracked here. ApplyPilot uses Semantic Versioning; `0.x` is still pre-stable. Release tags are immutable.
 
+## [0.10.0] — 2026-12-15
 
-
+- Add an optional local Codex skill and MCP tools for profile, CV and application lookup.
+- Search public LinkedIn listings and Greenhouse boards, rank matches locally and flag possible duplicates.
+- Prepare summer 2027 drafts with tailored LaTeX CVs and cover letters. Group short PDF names by employer and position.
+- Fill supported fields and select attachments in a visible Chrome session. Final review and submission remain manual.
 
 ## [0.9.0] — 2026-11-13
 

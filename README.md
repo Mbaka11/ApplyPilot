@@ -1,10 +1,10 @@
 # ApplyPilot
 
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](https://github.com/Mbaka11/ApplyPilot/releases/latest)
+[![Version](https://img.shields.io/badge/version-0.10.0-blue)](https://github.com/Mbaka11/ApplyPilot/releases/latest)
 ![Chrome extension](https://img.shields.io/badge/Chrome-Manifest_V3-green)
 ![Interface](https://img.shields.io/badge/interface-English_%2F_Fran%C3%A7ais-purple)
 
-> **0.9.0 — insights.** New-offer markers and one-click "Run again" for your last search, tracker statistics, a local AI usage log, and remembered answers adapted to each posting. See the [changelog](CHANGELOG.md) and [what is logged and how statistics work](docs/insights.md). It builds on the 0.8.0 work (Claude Code CLI provider with pi optional, application stepper, Settings and dark mode) and the 0.7.0 work (selected-CV inspection, opt-in local form diagnostic, partial SuccessFactors automation); these changes are not published as a release yet. The latest public release is [0.6.0](https://github.com/Mbaka11/ApplyPilot/releases/tag/v0.6.0).
+> **0.10.0 — ApplyPilot for Codex.** [Set up the optional local MCP server and skill](mcp/README.md) to search internships, rank matches, prepare tailored PDFs and fill selected forms in Chrome. Review each application and submit it yourself. Selecting files may upload them immediately.
 
 > **LinkedIn integration is experimental.** Its public surface returned 200 during an initial probe, then 429 during connector validation. It is **not a reliable or officially supported integration**. Version 0.6.0 includes the bounded connector with these limitations, not a claim of production readiness. See the [investigation and verification notes](docs/prototype.md).
 
