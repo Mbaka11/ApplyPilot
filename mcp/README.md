@@ -48,3 +48,11 @@ Demander « Utilise $applypilot pour préparer un dossier pour cette offre été
 Ce seul outil écrit dans le suivi de Chrome et son journal CSV. Il génère les documents dans un dossier temporaire avant de publier le dossier en cours dans data/applications. Un doublon détecté renvoie le statut existant. Relire la lettre et le CV, puis activer la copie adaptée dans Chrome si souhaité. La préparation ne remplit aucun formulaire en ligne et ne soumet rien.
 
 Tester avec node --test mcp/prepare.test.mjs dans un environnement équipé de Chrome et pdflatex. Le test utilise un profil isolé. Après mise à jour, ouvrir une nouvelle tâche locale pour charger les outils MCP.
+
+## Remplissage et validation
+
+Demander à Dot « Remplis le formulaire pour mon brouillon [entreprise et poste] et laisse-moi vérifier ». Le huitième outil MCP fill_application accepte uniquement un identifiant de brouillon en cours. Il ouvre un Chrome local visible, indépendant des onglets personnels. Garder la tâche locale active pendant la relecture. Une connexion ou une étape intermédiaire peut nécessiter une intervention dans cette fenêtre.
+
+Le moteur reprend les règles de l’extension pour les champs simples vides et les champs de fichiers explicitement reconnus. Il vérifie la destination et accepte notamment le formulaire Greenhouse intégré dont le numéro correspond au poste. Il laisse les cases, les questions ambiguës et les contrôles complexes à la personne. Les fichiers sélectionnés peuvent être transmis immédiatement par le portail. Le bilan distingue sélection locale et pièces non confirmées. Aucune commande de soumission n’est fournie. La veille planifiée prépare uniquement les PDF.
+
+Les copies lisibles dans data/generated/CV/draft et data/generated/Lettres/draft portent le nom du profil, l’entreprise et le poste. Les originaux internes restent dans le suivi Chrome. Quand le contenu change, la prochaine exportation ajoute un suffixe pour préserver la version précédente. Tester avec node --test mcp/forms.test.mjs mcp/prepare.test.mjs.

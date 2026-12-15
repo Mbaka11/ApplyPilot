@@ -40,7 +40,9 @@ I build models and write software to solve practical problems in a team.
   const draft = JSON.parse(result.content[0].text);
   assert.equal(draft.created,true);
   for (const file of [draft.cv,draft.letter]) assert.equal(fs.readFileSync(file).subarray(0,4).toString(),'%PDF');
-  const folder = path.dirname(draft.letter);
+  assert.match(path.basename(draft.cv), /CV - Alex Example - Example - Intern Summer 2027/);
+  assert.equal(path.basename(path.dirname(draft.letter)), 'draft');
+  const folder = path.join(dir,'applications',draft.id);
   assert.match(fs.readFileSync(path.join(folder,'cv-tailored','main.tex'),'utf8'),/Python, Java, SQL/);
   const app = JSON.parse(fs.readFileSync(path.join(folder,'application.json')));
   assert.equal(app.status,'en cours');

@@ -120,4 +120,6 @@ tool('analyze_internship','Évaluer localement une offre complète ou importée 
 
 import { registerDraft } from './prepare.mjs';
 registerDraft(server);
+import { registerForms } from './forms.mjs';
+registerForms(server);
 await server.connect(new StdioServerTransport());

@@ -1,3 +1,4 @@
+import { documents } from './documents.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
@@ -45,6 +46,13 @@ function existing(job) {
       && normal(a.job?.location) === normal(job.location)));
 }
 
+function priorDraft(app) {
+  const out = {created:false,id:app.id,status:app.status};
+  if (app.id.startsWith('draft_') && app.status === 'en cours' && app.cvTailored && app.letter?.fileName)
+    Object.assign(out,documents(app));
+  return out;
+}
+
 export async function prepare(input, signal) {
   const { job, cvId, about, body } = draftSchema.parse(input);
   job.jobKey = postingKey(job.url);
@@ -57,7 +65,7 @@ export async function prepare(input, signal) {
     'Confirmer une offre été 2027 avec son texte intégral.');
   requireDraft(/\b(interns?|internships?|co[ -]?op|stagiaires?|stages?)\b/.test(normal(job.title + ' ' + job.description)), 'Stage non identifié.');
   const prior = existing(job);
-  if (prior) return {created:false,id:prior.id,status:prior.status};
+  if (prior) return priorDraft(prior);
   const cv = listCvs(cfg).cvs.find(c => 'configured:' + c.id === cvId);
   requireDraft(cv?.texPath && cv.language === job.language,'Choisir un CV configuré avec source LaTeX dans la langue du poste.');
   requireDraft(profile.identity?.firstName && profile.identity?.lastName,'Identité du profil incomplète.');
@@ -87,11 +95,11 @@ export async function prepare(input, signal) {
     fs.writeFileSync(path.join(sub,'report.json'),JSON.stringify(report,null,2));
     signal?.throwIfAborted();
     const previous = existing(job);
-    if (previous) return {created:false,id:previous.id,status:previous.status};
+    if (previous) return priorDraft(previous);
     const cvTailored = {schema:1,baseCvId:cv.id,createdAt,pages:1,language:cv.language,file:'cv-tailored/CV.pdf',useForForms:false};
-    const {id,status} = publishDraft(dir,{job,cvId:cv.id,letter,cvTailored});
-    const folder = path.join(DATA_DIR,'applications',id);
-    return {created:true,id,status,cv:path.join(folder,cvTailored.file),letter:path.join(folder,letter.fileName),reviewRequired:true};
+    const app = publishDraft(dir,{job,cvId:cv.id,letter,cvTailored});
+    const {id,status} = app;
+    return {created:true,id,status,...documents(app),reviewRequired:true};
   } finally {
     fs.rmSync(dir,{recursive:true,force:true});
     await closeBrowser();

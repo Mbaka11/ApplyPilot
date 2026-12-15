@@ -14,8 +14,8 @@ async function call(name, args = {}, error = false) {
 }
 try {
   const {tools} = await client.listTools();
-  assert.equal(tools.length,7);
-  assert.deepEqual(tools.filter(t => !t.annotations.readOnlyHint).map(t => t.name),['prepare_application']);
+  assert.equal(tools.length,8);
+  assert.deepEqual(tools.filter(t => !t.annotations.readOnlyHint).map(t => t.name),['prepare_application','fill_application']);
   await call('search_internships',{boards:['../unsafe']},true);
   await call('analyze_internship',{title:'Stage',company:'Example',description:'Python'});
   if (process.argv.includes('--live')) {
